@@ -19,6 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 CACHE = os.path.join(HERE, "cache")
 UA = "KopfwissenShortsBuilder/1.0 (https://github.com/davidbannach0408/anthropics-claude-code; educational short videos) python-urllib/3"
 _last = [0.0]
+had_error = [False]  # wurde bei der letzten Suche gesperrt/abgebrochen?
 
 
 def _throttle(sec=6.0):
@@ -97,7 +98,8 @@ def _relevant(cands, q):
            "document", "page", "book cover", "advert", "label", "flag", "coat of arms", "pdf", "drawing", "sketch",
            "plate", "engraving", "lithograph", "cartoon", "text", "newspaper", "magazine", "quilt", "fabric",
            "textile", "pattern", "embroider", "tapestry", "carpet", "rug", "wallpaper", "album", "game", "toy",
-           "console", "for sale", "market", "food", "dish", "recipe", "frozen")
+           "console", "for sale", "market", "food", "dish", "recipe", "frozen", "saam", "bpt6k", "words and music",
+           "song", "sheet", "partition", "noten", "furniture", "courgetti")
     cands = [c for c in cands if not any(b in c["title"].lower() and b not in q.lower() for b in bad)]
     good = [c for c in cands if score(c) >= len(words)]
     good.sort(key=lambda c: -score(c))
@@ -170,6 +172,7 @@ def probe_ok(path, video):
 
 
 def fetch(query, used):
+    had_error[0] = False
     """Liefert dict(path, video, title, license, source) oder None. `used` = Set bereits verwendeter URLs."""
     for alt in [a.strip() for a in query.split("|") if a.strip()]:
         kind, q = ("commons", alt)
@@ -185,6 +188,7 @@ def fetch(query, used):
                 video = kind == "nasavid"
                 cands = nasa(q, video=video)
         except Exception as e:  # noqa
+            had_error[0] = True
             print("  Suche fehlgeschlagen:", alt, e, file=sys.stderr, flush=True)
             continue
         for c in cands[:5]:
@@ -199,6 +203,7 @@ def fetch(query, used):
                 try:
                     path = download(url, ext)
                 except Exception as e:  # noqa
+                    had_error[0] = True
                     print("  Download fehlgeschlagen:", url[:120], e, file=sys.stderr, flush=True)
                     continue
                 if not probe_ok(path, video):

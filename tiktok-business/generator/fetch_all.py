@@ -1,8 +1,10 @@
 """Lädt für alle Videos die Medien und speichert die Zuordnung in cache/media_<slug>.json."""
 import json
+import time
 import os
 import sys
 
+import fetch as fetch_mod
 from fetch import CACHE, fetch
 from scripts_v2 import V
 
@@ -19,8 +21,11 @@ def run(v):
         is_nasa = query.startswith("nasa")
         if True:  # jede Szene bekommt ein eigenes Bild
             m = fetch(query, used)
-            if not is_nasa:
-                commons_left -= 1
+            for _ in range(2):  # bei Sperre (429) kurz warten und erneut versuchen
+                if m is not None or not fetch_mod.had_error[0]:
+                    break
+                time.sleep(45)
+                m = fetch(query, used)
         else:
             m = None
         if m is None:  # nichts Passendes: vorheriges Bild weiterverwenden (mit neuem Zoom)

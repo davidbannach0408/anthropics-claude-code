@@ -11,10 +11,12 @@ Ein Kanal ohne Gesicht mit deutschen Kurzvideos aus vier Nischen, die sich nachw
 
 | Ordner/Datei | Inhalt |
 |---|---|
-| `videos/*.mp4` | 5 fertige Videos: 1080×1920, 63 s, eigene lizenzfreie Musik |
-| `videos/*_cover.jpg` | Titelbild für jedes Video |
-| `UPLOAD_PAKET.md` | Pro Video: Beschreibung, Hashtags, Sprechertext für die TikTok-Stimme |
-| `generator/` | Skripte zum Erzeugen weiterer Videos (Texte in `scripts.py` ändern → `python3 render.py`) |
+| `videos_monat1/*.mp4` | **30 Videos für Monat 1** (eins pro Tag): echte Bilder und Clips, schnelle Schnitte, Zoom-Effekte, Emojis, Wort-für-Wort-Text, Soundeffekte, eigene Musik |
+| `UPLOAD_MONAT1.md` | **Posting-Plan:** Tag, Uhrzeit, Beschreibung mit Hashtags und Sprechertext |
+| `QUELLEN.md` | Nachweis aller Bilder und Clips (nur gemeinfrei/CC0) |
+| `profilbild/` | Profilbilder |
+| `generator/` | Videos selbst erzeugen: Texte in `scripts_v2.py` → `python3 run_all.py` |
+| `videos/` | (alt) erste 5 Videos im einfachen Stil. Sie werden durch `videos_monat1/` ersetzt |
 
 **Warum 63 Sekunden?** Das TikTok **Creator Rewards Program** bezahlt nur Videos, die **länger als 1 Minute** sind.
 

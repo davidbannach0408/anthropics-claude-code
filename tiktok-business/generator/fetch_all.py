@@ -8,6 +8,7 @@ import fetch as fetch_mod
 from fetch import CACHE, fetch
 from scripts_v2 import V
 
+USE_PEXELS = os.environ.get("USE_PEXELS") == "1"
 GENERIC = ["nasa:nebula", "nasa:galaxy", "nature landscape", "nasa:earth from space"]
 
 
@@ -18,6 +19,9 @@ def run(v):
     used, media = set(), []
     commons_left = 7
     for bi, (text, query, _) in enumerate(v["beats"]):
+        if USE_PEXELS and not query.startswith("nasa"):
+            first = query.split("|")[0].split(":")[-1]
+            query = (f"pxv:{first}|px:{first}|" if bi % 2 == 0 else f"px:{first}|pxv:{first}|") + query
         is_nasa = query.startswith("nasa")
         if True:  # jede Szene bekommt ein eigenes Bild
             m = fetch(query, used)
@@ -29,9 +33,12 @@ def run(v):
         else:
             m = None
         if m is None:  # nichts Passendes: vorheriges Bild weiterverwenden (mit neuem Zoom)
-            m = next((x for x in reversed(media) if x), None) or fetch("|".join(GENERIC), used)
+            m = next((x for x in reversed(media) if x), None)
         print(f"{v['slug']} | {query[:40]:40} -> {m and m['title'][:50]}", flush=True)
         media.append(m)
+    for i, m in enumerate(media):  # Lücken am Anfang mit dem nächsten Treffer füllen
+        if m is None:
+            media[i] = next((x for x in media[i:] if x), None)
     json.dump(media, open(out, "w"), ensure_ascii=False, indent=1)
 
 

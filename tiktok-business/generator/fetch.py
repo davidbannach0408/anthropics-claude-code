@@ -12,6 +12,7 @@ import os
 import sys
 import subprocess
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -22,7 +23,7 @@ _last = [0.0]
 had_error = [False]  # wurde bei der letzten Suche gesperrt/abgebrochen?
 
 
-def _throttle(sec=6.0):
+def _throttle(sec=3.0):
     wait = _last[0] + sec - time.time()
     if wait > 0:
         time.sleep(wait)
@@ -32,18 +33,31 @@ os.makedirs(CACHE, exist_ok=True)
 
 
 def _get(url, binary=False, tries=3):
-    for i in range(tries):
-        if "wikimedia.org" in url:
+    for i in range(max(tries, 9)):
+        if "commons.wikimedia.org" in url:
             _throttle()
+        elif "wikimedia.org" in url:
+            _throttle(1.5)
         try:
             req = urllib.request.Request(url, headers={"User-Agent": UA})
             with urllib.request.urlopen(req, timeout=60) as r:
                 data = r.read()
             return data if binary else json.loads(data)
-        except Exception as e:  # noqa
-            if i == tries - 1:
+        except urllib.error.HTTPError as e:
+            if e.code == 429 and "api.pexels.com" in url and i < 8:
+                time.sleep(60)
+                continue
+            if e.code == 429 and "commons.wikimedia.org" in url and i < 8:
+                ra = e.headers.get("retry-after") or "30"  # Wartezeit genau einhalten
+                time.sleep(min(120, float(ra) + 2))
+                continue
+            if i >= tries - 1:
                 raise
-            time.sleep((30 if "429" in str(e) else 2) * (i + 1))
+            time.sleep(10 * (i + 1))
+        except Exception:  # noqa
+            if i >= tries - 1:
+                raise
+            time.sleep(3 * (i + 1))
 
 
 def _cached_json(key, url):
@@ -62,8 +76,6 @@ def commons(q, video=False):
         "gsrsearch": f"{q} {ft}", "gsrlimit": "50", "prop": "imageinfo",
         "iiprop": "url|size|mime|extmetadata", "iiextmetadatafilter": "License|LicenseShortName|Artist",
     }
-    if not video:
-        params["iiurlwidth"] = "1600"
     data = _cached_json("c" + str(video) + q, "https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode(params))
     pages = sorted(data.get("query", {}).get("pages", {}).values(), key=lambda p: p.get("index", 999))
     out = []
@@ -83,10 +95,25 @@ def commons(q, video=False):
                 continue
             if w / max(h, 1) > 2.2:  # Panoramen/Schriftstücke vermeiden
                 continue
-            url = (ii.get("thumburl") or ii["url"]).split("?")[0].replace("://thumb.wikimedia.org/", "://upload.wikimedia.org/")
+            url = _thumb(ii["url"], w)
+            if not url:
+                continue
         out.append({"url": url, "title": p["title"], "license": md.get("LicenseShortName", {}).get("value", lic),
                     "source": "https://commons.wikimedia.org/wiki/" + urllib.parse.quote(p["title"].replace(" ", "_"))})
     return _relevant(out, q)
+
+
+def _thumb(orig, w):
+    """Originale werden gesperrt, Vorschaubilder nicht: Standardbreite 1920/1280/960 wählen."""
+    for tw in (1920, 1280, 960):
+        if w > tw:
+            break
+    else:
+        return None
+    if "/commons/" not in orig:
+        return None
+    base, fname = orig.split("?")[0].rsplit("/", 1)
+    return base.replace("/wikipedia/commons/", "/wikipedia/commons/thumb/") + f"/{fname}/{tw}px-{fname}"
 
 
 def _relevant(cands, q):
@@ -171,16 +198,46 @@ def probe_ok(path, video):
         return False
 
 
+def pexels(q, video=False):
+    """Pexels (kostenlose Nutzung, keine Namensnennung nötig). Key wird vom Proxy eingefügt."""
+    base = "https://api.pexels.com/videos/search?" if video else "https://api.pexels.com/v1/search?"
+    url = base + urllib.parse.urlencode({"query": q, "per_page": "15", "orientation": "portrait"})
+    data = _cached_json("px" + str(video) + q, url)
+    out = []
+    if video:
+        for it in data.get("videos", []):
+            files = [f for f in it.get("video_files", []) if f.get("file_type") == "video/mp4" and f.get("height")]
+            files = [f for f in files if 1280 <= max(f["height"], f["width"]) <= 2000] or files
+            if not files or it.get("duration", 0) < 4:
+                continue
+            f = sorted(files, key=lambda f: -f["height"])[0]
+            out.append({"url": f["link"], "title": f"Pexels Video {it['id']} ({it.get('user', {}).get('name', '')})",
+                        "license": "Pexels-Lizenz (frei nutzbar)", "source": it.get("url", "")})
+    else:
+        for it in data.get("photos", []):
+            src = it.get("src", {})
+            u = (src.get("original") or "").split("?")[0] + "?auto=compress&cs=tinysrgb&h=2200"
+            if (it.get("height") or 0) < 1500:
+                continue
+            out.append({"url": u, "title": f"Pexels Foto {it['id']}: {it.get('alt', '')[:60]}",
+                        "license": "Pexels-Lizenz (frei nutzbar)", "source": it.get("url", "")})
+    return out
+
+
 def fetch(query, used):
     had_error[0] = False
     """Liefert dict(path, video, title, license, source) oder None. `used` = Set bereits verwendeter URLs."""
     for alt in [a.strip() for a in query.split("|") if a.strip()]:
         kind, q = ("commons", alt)
-        for pre in ("nasavid:", "nasa:", "cvid:"):
+        for pre in ("nasavid:", "nasa:", "cvid:", "pxv:", "px:"):
             if alt.startswith(pre):
                 kind, q = pre[:-1], alt[len(pre):]
         try:
-            if kind == "commons":
+            if kind == "px":
+                cands, video = pexels(q), False
+            elif kind == "pxv":
+                cands, video = pexels(q, video=True), True
+            elif kind == "commons":
                 cands, video = commons(q), False
             elif kind == "cvid":
                 cands, video = commons(q, video=True), True

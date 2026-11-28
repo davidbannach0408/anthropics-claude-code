@@ -126,7 +126,7 @@ def _relevant(cands, q):
            "plate", "engraving", "lithograph", "cartoon", "text", "newspaper", "magazine", "quilt", "fabric",
            "textile", "pattern", "embroider", "tapestry", "carpet", "rug", "wallpaper", "album", "game", "toy",
            "console", "for sale", "market", "food", "dish", "recipe", "frozen", "saam", "bpt6k", "words and music",
-           "song", "sheet", "partition", "noten", "furniture", "courgetti")
+           "song", "sheet", "partition", "noten", "furniture", "courgetti", "barnstar", "icon", "award", "symbol", "emblem", "badge", "svg")
     cands = [c for c in cands if not any(b in c["title"].lower() and b not in q.lower() for b in bad)]
     good = [c for c in cands if score(c) >= len(words)]
     good.sort(key=lambda c: -score(c))

@@ -21,7 +21,7 @@ UA = "KopfwissenShortsBuilder/1.0 (https://github.com/davidbannach0408/anthropic
 _last = [0.0]
 
 
-def _throttle(sec=4.0):
+def _throttle(sec=6.0):
     wait = _last[0] + sec - time.time()
     if wait > 0:
         time.sleep(wait)
@@ -42,7 +42,7 @@ def _get(url, binary=False, tries=3):
         except Exception as e:  # noqa
             if i == tries - 1:
                 raise
-            time.sleep((12 if "429" in str(e) else 2) * (i + 1))
+            time.sleep((30 if "429" in str(e) else 2) * (i + 1))
 
 
 def _cached_json(key, url):

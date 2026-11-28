@@ -20,7 +20,7 @@ Ein Kanal ohne Gesicht mit deutschen Kurzvideos aus vier Nischen, die sich nachw
 
 ## 2. In 10 Minuten startklar
 
-1. **Account anlegen** (am besten neues Handy-Konto, kein VPN). Name z. B. `wissen.in.60` oder `kopfwissen.de`.
+1. **Account anlegen** (am besten neues Handy-Konto, kein VPN). Name: **@kopfwissen**, Anzeigename: *Kopfwissen | 1 Minute schlauer 🧠*.
 2. **Auf Business- oder Creator-Konto umstellen:** Profil → ☰ → Einstellungen → Konto. Bio: *„Täglich 1 Minute schlauer 🧠 | KI · Psychologie · Fakten“*
 3. **Konto 3–5 Tage „aufwärmen“:** täglich 20–30 Minuten in deiner Nische scrollen, liken, kommentieren. So lernt der Algorithmus deine Zielgruppe.
 4. **Video hochladen:** `+` → Hochladen → Video wählen → optional **Text → Text-zu-Sprache** (Sprechertext aus `UPLOAD_PAKET.md`) → Beschreibung + Hashtags einfügen.
@@ -61,6 +61,7 @@ Ideen für die nächsten 20 Videos: Was wäre, wenn die Erde aufhört sich zu dr
 ## 6. Hinweise zu den Videos
 
 - Die Musik wurde vom Skript selbst synthetisiert. Es gibt also **keine Urheberrechtsprobleme**.
+- `@kopfwissen` ist als dezentes Wasserzeichen und im Abspann eingebaut (Name ändern: `HANDLE` in `generator/render.py`).
 - Der Text liegt in der Bildmitte. So verdecken die TikTok-Buttons rechts und die Caption unten nichts.
 - In dieser Umgebung war keine KI-Sprachausgabe verfügbar. Nutze deshalb die **eingebaute TikTok-Stimme** (kostenlos, wirkt nativ) oder sprich selbst ein.
 

@@ -22,6 +22,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "videos")
 BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 YELLOW = (255, 221, 0)
+HANDLE = "@kopfwissen"  # Kanalname: Wasserzeichen + Abspann
 # Sichere Zone: TikTok-UI liegt rechts (Buttons) und unten (Caption)
 SAFE_L, SAFE_R, TEXT_CY = 80, 180, 860
 
@@ -174,6 +175,12 @@ def render(v, idx):
         size = 92 if kind == "hook" else (70 if kind == "cta" else 76)
         layers.append(text_layer(text, size, W - SAFE_L - SAFE_R - 40))
     small = ImageFont.truetype(BOLD, 40)
+    # Wasserzeichen (halbtransparent) und großer Handle für den Abspann vorab rendern
+    wm = Image.new("RGBA", (W, 80), (0, 0, 0, 0))
+    ImageDraw.Draw(wm).text(((W - SAFE_R + SAFE_L) // 2, 40), HANDLE, font=ImageFont.truetype(BOLD, 44),
+                            anchor="mm", fill=(255, 255, 255, 255), stroke_width=3, stroke_fill=(0, 0, 0, 255))
+    wm.putalpha(wm.split()[3].point(lambda a_: int(a_ * 0.55)))
+    cta_handle = ImageFont.truetype(BOLD, 72)
 
     gw, gh = W // 8, H // 8
     yy, xx = np.mgrid[0:gh, 0:gw].astype(np.float32)
@@ -232,8 +239,12 @@ def render(v, idx):
                        stroke_width=3, stroke_fill=(0, 0, 0))
             if kind == "cta":
                 arrow_y = 1250 + int(15 * math.sin(t * 5))
-                d.text((W // 2 - 50, arrow_y), "↓  Folgen  ↓", font=small, anchor="mm", fill=YELLOW,
+                d.text((W // 2 - 50, arrow_y), "↓  Folge  ↓", font=small, anchor="mm", fill=(255, 255, 255),
                        stroke_width=3, stroke_fill=(0, 0, 0))
+                d.text((W // 2 - 50, arrow_y + 90), HANDLE, font=cta_handle, anchor="mm", fill=YELLOW,
+                       stroke_width=5, stroke_fill=(0, 0, 0))
+        if t < tl[-1][2]:  # Wasserzeichen außer im Abspann
+            frame.alpha_composite(wm, (0, 1390))
         ff.stdin.write(frame.convert("RGB").tobytes())
         if f == int(1.0 * FPS):
             frame.convert("RGB").save(os.path.join(OUT, f"{v['slug']}_cover.jpg"), quality=90)

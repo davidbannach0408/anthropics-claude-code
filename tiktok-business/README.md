@@ -63,3 +63,12 @@ Ideen für die nächsten 20 Videos: Was wäre, wenn die Erde aufhört sich zu dr
 - Die Musik wurde vom Skript selbst synthetisiert. Es gibt also **keine Urheberrechtsprobleme**.
 - Der Text liegt in der Bildmitte. So verdecken die TikTok-Buttons rechts und die Caption unten nichts.
 - In dieser Umgebung war keine KI-Sprachausgabe verfügbar. Nutze deshalb die **eingebaute TikTok-Stimme** (kostenlos, wirkt nativ) oder sprich selbst ein.
+
+## 7. Profilbild
+
+Im Ordner `profilbild/` liegen drei Varianten (1080×1080 PNG). `vorschau.png` zeigt sie rund zugeschnitten, so wie TikTok sie anzeigt.
+- **A – Gehirn** (blau, gelber Ring): neutral und passt zu jedem Kanalnamen. *Empfehlung.*
+- **B – Monogramm „K“**: nur zusammen mit dem Namen **@kopfwissen**.
+- **C – Gehirn + „60s“**: passt zu Namen wie **@einminuteschlauer** oder **@wissenin60**.
+
+Dasselbe Bild auf TikTok, Instagram und YouTube verwenden, damit man den Kanal überall wiedererkennt.
